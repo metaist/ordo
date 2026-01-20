@@ -117,3 +117,12 @@ test.shell = """
 # Common
 dev.help = "lint, type-check, and unit tests"
 dev.composite = ["lint", "types", "test"]
+
+# Deploy
+publish.help = "deploy to server"
+publish.shell = """
+  rsync -avz --exclude '.venv' --exclude '__pycache__' --exclude '.git' \
+    --exclude '*.db' --exclude '.coverage' --exclude '.mypy_cache' \
+    --exclude '.pytest_cache' --exclude '.ruff_cache' \
+    . ${ORDO_HOST:-user@server}:${ORDO_PATH:-~/ordo}/
+"""
