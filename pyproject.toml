@@ -11,6 +11,7 @@ version = "0.1.0"
 description = "Just-in-Time Assistant"
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE.md"]
 requires-python = ">=3.11"
 authors = [{ name = "Metaist LLC", email = "metaist@metaist.com" }]
 keywords = ["assistant", "tasks", "productivity"]
@@ -39,11 +40,12 @@ dev = [
   "coverage",
   "ds-run",
   "mypy",
-  "pip",
+  "pip",  # for mypy
   "pyright",
   "pytest-cov",
   "pytest",
   "ruff",
+  "ty",
 ]
 
 [project.urls]
@@ -76,6 +78,7 @@ disable_error_code = "unused-ignore"
 
 [tool.pyright]
 pythonVersion = "3.11"
+exclude = ["**/_vendor/**"]
 
 [tool.ds.scripts]
 # Build
@@ -102,9 +105,17 @@ ruff-lint = "uvx ruff check --fix ${@:-.}"
 cspell = "npx --yes cspell lint --unique --gitignore '**/*.{py,txt,md,markdown}'"
 
 # Type Check
-types = ["pyright", "mypy"]
-pyright = "npx --yes pyright src test"
-mypy = "mypy --strict src test"
+types = ["ty", "pyright", "mypy"]
+ty = "uvx ty check --python-version ${PYTHON_VERSION:-3.11} src test"
+pyright = "npx --yes pyright --pythonversion ${PYTHON_VERSION:-3.11} src test"
+mypy = """
+  mypy \
+    --strict \
+    --install-types \
+    --non-interactive \
+    --python-version ${PYTHON_VERSION:-3.11} \
+    src test
+"""
 
 # Test
 test.help = "run unit tests"
@@ -117,9 +128,32 @@ test.shell = """
   coverage report -m
 """
 
+# Coverage
+coverage-report = "coverage html"
+coverage-serve = { shell = "uv run -m http.server 8080", cwd = "htmlcov" }
+coverage = ["coverage-*"]
+
 # Common
 dev.help = "lint, type-check, and unit tests"
 dev.composite = ["lint", "types", "test"]
+
+dev-all.help = "check every supported python version"
+dev-all.shell = """
+  ds lint;
+  versions=($(sed -n 's/.*Python :: \\([0-9][0-9]*\\.[0-9][0-9]*\\)",*/\\1/p' pyproject.toml));
+  for v in ${versions[@]};
+  do
+    PYTHON_VERSION=$v
+    uv run --isolated --all-extras --python $v -- ds types test;
+    if [[ $? != 0 ]]; then exit $?; fi;
+    echo;
+  done;
+"""
+
+# Release
+recent.help = "see commits since last tag"
+recent.shell = "git log --oneline --color $(git describe --tags --abbrev=0)..HEAD"
+recent-closed = ["recent | rg 'closes #'"]
 
 # Deploy
 publish.help = "deploy to server"
