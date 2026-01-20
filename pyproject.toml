@@ -1,0 +1,119 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ordo"
+version = "0.1.0"
+description = "Just-in-Time Assistant"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Metaist LLC", email = "metaist@metaist.com" }]
+keywords = ["assistant", "tasks", "productivity"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.32.0",
+  "jinja2>=3.1.0",
+  "httpx>=0.27.0",
+  "pydantic>=2.0.0",
+]
+
+[dependency-groups]
+dev = [
+  "coverage",
+  "ds-run",
+  "mypy",
+  "pip",
+  "pyright",
+  "pytest-cov",
+  "pytest",
+  "ruff",
+]
+
+[project.urls]
+Homepage = "https://github.com/metaist/ordo"
+Repository = "https://github.com/metaist/ordo.git"
+Changelog = "https://github.com/metaist/ordo/blob/main/CHANGELOG.md"
+
+[project.scripts]
+ordo = "ordo.main:app"
+ordo-worker = "ordo.worker.processor:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ordo"]
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+exclude_lines = ["pragma: no cover", "@overload"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"]
+
+[tool.mypy]
+strict = true
+disable_error_code = "unused-ignore"
+
+[tool.pyright]
+pythonVersion = "3.11"
+
+[tool.ds.scripts]
+# Build
+setup = "uv sync"
+clean = """
+  rm -rf .coverage;
+  rm -rf .mypy_cache;
+  rm -rf .pytest_cache;
+  rm -rf .ruff_cache;
+  rm -rf dist;
+  rm -rf htmlcov;
+  rm -rf src/*.egg-info;
+  rm -rf data/*.db;
+"""
+
+# Run
+serve = "uvicorn ordo.main:app --reload --host 0.0.0.0 --port 8000"
+worker = "python -m ordo.worker.processor"
+
+# Lint
+lint = ["ruff-*"]
+ruff-format = "uvx ruff format ${@:-.}"
+ruff-lint = "uvx ruff check --fix ${@:-.}"
+
+# Type Check
+types = ["pyright", "mypy"]
+pyright = "npx --yes pyright src test"
+mypy = "mypy --strict src test"
+
+# Test
+test.help = "run unit tests"
+test.env = { PYTHONPATH = "src" }
+test.shell = """
+  coverage run --branch --source=src -m \
+    pytest \
+      --doctest-modules \
+      $@ src test &&
+  coverage report -m
+"""
+
+# Common
+dev.help = "lint, type-check, and unit tests"
+dev.composite = ["lint", "types", "test"]

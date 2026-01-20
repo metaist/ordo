@@ -1,0 +1,26 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "words": [
+    "aigen",
+    "asyncio",
+    "byok",
+    "colorama",
+    "doctest",
+    "fastapi",
+    "hatchling",
+    "htmlcov",
+    "httpx",
+    "metaist",
+    "mypy",
+    "openrouter",
+    "ordo",
+    "pydantic",
+    "pyproject",
+    "pyright",
+    "pytest",
+    "PYTHONPATH",
+    "ruff",
+    "uvicorn"
+  ]
+}

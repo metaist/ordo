@@ -1,0 +1,33 @@
+# general
+_ignore*
+_seed.py
+.env
+.venv*
+*.db
+
+# data (symlinked from private repo)
+/data
+
+# editors
+.DS_Store
+.idea
+.vim
+.vscode
+*.code-workspace
+
+# run
+__pycache__
+
+# test
+.coverage
+.mypy_cache
+.pytest_cache
+.ruff_cache
+/htmlcov
+
+# build
+*.egg-info
+/build
+/dist
+/site
+node_modules/

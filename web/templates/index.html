@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Capture - ordo{% endblock %}
+
+{% block content %}
+<section class="capture">
+  <h2>Capture an idea</h2>
+  <form id="capture-form">
+    <textarea
+      id="idea-text"
+      name="text"
+      placeholder="What's on your mind?"
+      rows="4"
+      required
+    ></textarea>
+    <div class="location-info">
+      <span id="location-status">📍 Getting location...</span>
+    </div>
+    <button type="submit">Capture</button>
+  </form>
+  <div id="capture-feedback" class="feedback hidden"></div>
+</section>
+
+<section class="recent">
+  <h2>Recent ideas</h2>
+  <ul id="recent-ideas"></ul>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Location handling
+  let currentCoords = null;
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        currentCoords = `${pos.coords.latitude},${pos.coords.longitude}`;
+        document.getElementById('location-status').textContent = '📍 Location captured';
+      },
+      (err) => {
+        console.warn('Geolocation error:', err);
+        document.getElementById('location-status').textContent = '📍 Location unavailable';
+      }
+    );
+  } else {
+    document.getElementById('location-status').textContent = '📍 Geolocation not supported';
+  }
+
+  // Form submission
+  document.getElementById('capture-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const text = document.getElementById('idea-text').value;
+    const feedback = document.getElementById('capture-feedback');
+
+    try {
+      const response = await fetch('/api/ideas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: text,
+          coords: currentCoords,
+        }),
+      });
+
+      if (!response.ok) throw new Error('Failed to capture idea');
+
+      const idea = await response.json();
+      feedback.textContent = '✓ Idea captured!';
+      feedback.classList.remove('hidden', 'error');
+      feedback.classList.add('success');
+
+      form.reset();
+      loadRecentIdeas();
+
+      setTimeout(() => feedback.classList.add('hidden'), 3000);
+    } catch (err) {
+      feedback.textContent = '✗ ' + err.message;
+      feedback.classList.remove('hidden', 'success');
+      feedback.classList.add('error');
+    }
+  });
+
+  // Load recent ideas
+  async function loadRecentIdeas() {
+    try {
+      const response = await fetch('/api/ideas');
+      const ideas = await response.json();
+      const list = document.getElementById('recent-ideas');
+      list.innerHTML = ideas.slice(0, 10).map(idea => `
+        <li class="idea-item status-${idea.status}">
+          <span class="idea-text">${escapeHtml(idea.text)}</span>
+          <span class="idea-meta">${formatDate(idea.created_at)} · ${idea.status}</span>
+        </li>
+      `).join('');
+    } catch (err) {
+      console.error('Failed to load ideas:', err);
+    }
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function formatDate(iso) {
+    return new Date(iso).toLocaleDateString();
+  }
+
+  loadRecentIdeas();
+</script>
+{% endblock %}

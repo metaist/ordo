@@ -1,0 +1,136 @@
+"""REST API endpoints."""
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+from ordo.db.connection import get_db
+from ordo.db.models import IdeaStatus, TaskStatus
+
+router = APIRouter()
+
+
+class IdeaCreate(BaseModel):
+    """Request body for creating an idea."""
+
+    text: str
+    location_name: str | None = None
+    coords: str | None = None  # "lat,lon" format
+
+
+class IdeaResponse(BaseModel):
+    """Response body for an idea."""
+
+    id: int
+    text: str
+    location_name: str | None
+    coords: str | None
+    status: str
+    created_at: str
+
+
+class TaskResponse(BaseModel):
+    """Response body for a task."""
+
+    id: int
+    text: str
+    source_idea_ids: list[int]
+    status: str
+    order: int | None
+    dependencies: list[int]
+    created_at: str
+    updated_at: str
+
+
+@router.post("/ideas", response_model=IdeaResponse)
+async def create_idea(idea: IdeaCreate) -> IdeaResponse:
+    """Capture a new idea."""
+    db = get_db()
+    new_idea = db.create_idea(
+        text=idea.text,
+        location_name=idea.location_name,
+        coords=idea.coords,
+    )
+    return IdeaResponse(
+        id=new_idea.id,
+        text=new_idea.text,
+        location_name=new_idea.location_name,
+        coords=new_idea.coords,
+        status=new_idea.status.value,
+        created_at=new_idea.created_at.isoformat(),
+    )
+
+
+@router.get("/ideas", response_model=list[IdeaResponse])
+async def list_ideas(status: str | None = None) -> list[IdeaResponse]:
+    """List ideas, optionally filtered by status."""
+    db = get_db()
+    ideas = db.list_ideas(status=IdeaStatus(status) if status else None)
+    return [
+        IdeaResponse(
+            id=idea.id,
+            text=idea.text,
+            location_name=idea.location_name,
+            coords=idea.coords,
+            status=idea.status.value,
+            created_at=idea.created_at.isoformat(),
+        )
+        for idea in ideas
+    ]
+
+
+@router.get("/tasks", response_model=list[TaskResponse])
+async def list_tasks(status: str | None = None) -> list[TaskResponse]:
+    """List tasks, optionally filtered by status."""
+    db = get_db()
+    tasks = db.list_tasks(status=TaskStatus(status) if status else None)
+    return [
+        TaskResponse(
+            id=task.id,
+            text=task.text,
+            source_idea_ids=task.source_idea_ids,
+            status=task.status.value,
+            order=task.order,
+            dependencies=task.dependencies,
+            created_at=task.created_at.isoformat(),
+            updated_at=task.updated_at.isoformat(),
+        )
+        for task in tasks
+    ]
+
+
+@router.patch("/tasks/{task_id}/accept")
+async def accept_task(task_id: int) -> TaskResponse:
+    """Accept a proposed task."""
+    db = get_db()
+    task = db.update_task_status(task_id, TaskStatus.ACCEPTED)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return TaskResponse(
+        id=task.id,
+        text=task.text,
+        source_idea_ids=task.source_idea_ids,
+        status=task.status.value,
+        order=task.order,
+        dependencies=task.dependencies,
+        created_at=task.created_at.isoformat(),
+        updated_at=task.updated_at.isoformat(),
+    )
+
+
+@router.patch("/tasks/{task_id}/reject")
+async def reject_task(task_id: int) -> TaskResponse:
+    """Reject a proposed task."""
+    db = get_db()
+    task = db.update_task_status(task_id, TaskStatus.REJECTED)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return TaskResponse(
+        id=task.id,
+        text=task.text,
+        source_idea_ids=task.source_idea_ids,
+        status=task.status.value,
+        order=task.order,
+        dependencies=task.dependencies,
+        created_at=task.created_at.isoformat(),
+        updated_at=task.updated_at.isoformat(),
+    )
