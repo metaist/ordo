@@ -6,11 +6,14 @@
     "asyncio",
     "byok",
     "colorama",
+    "docstrings",
     "doctest",
+    "executescript",
     "fastapi",
-    "hatchling",
     "htmlcov",
     "httpx",
+    "keypair",
+    "lastrowid",
     "metaist",
     "mypy",
     "openrouter",
@@ -21,6 +24,8 @@
     "pytest",
     "PYTHONPATH",
     "ruff",
+    "SECP",
+    "userinfo",
     "uvicorn"
   ]
 }

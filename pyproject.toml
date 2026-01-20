@@ -1,6 +1,9 @@
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+requires = ["uv_build>=0.9.9,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "ordo"
 
 [project]
 name = "ordo"
@@ -52,8 +55,7 @@ Changelog = "https://github.com/metaist/ordo/blob/main/CHANGELOG.md"
 ordo = "ordo.main:app"
 ordo-worker = "ordo.worker.processor:main"
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/ordo"]
+
 
 [tool.coverage.run]
 branch = true
@@ -94,9 +96,10 @@ serve = "uvicorn ordo.main:app --reload --host 0.0.0.0 --port 8000"
 worker = "python -m ordo.worker.processor"
 
 # Lint
-lint = ["ruff-*"]
+lint = ["ruff-*", "+cspell"]
 ruff-format = "uvx ruff format ${@:-.}"
 ruff-lint = "uvx ruff check --fix ${@:-.}"
+cspell = "npx --yes cspell lint --unique --gitignore '**/*.{py,txt,md,markdown}'"
 
 # Type Check
 types = ["pyright", "mypy"]
