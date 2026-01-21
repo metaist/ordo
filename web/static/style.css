@@ -226,3 +226,52 @@ button:active {
 .btn-reject {
   background: var(--color-error);
 }
+
+.btn-done {
+  background: var(--color-primary);
+}
+
+/* Help text */
+.help-text {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  margin-bottom: var(--space);
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: calc(var(--space) * 2);
+  color: var(--color-text-muted);
+}
+
+.empty-state a {
+  color: var(--color-primary);
+}
+
+/* Task content */
+.task-content {
+  flex: 1;
+}
+
+.task-meta {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-top: calc(var(--space) / 4);
+}
+
+/* Instructions section */
+.instructions {
+  margin-top: calc(var(--space) * 2);
+  padding-top: calc(var(--space) * 2);
+  border-top: 1px solid var(--color-border);
+}
+
+.instructions textarea {
+  margin-bottom: var(--space);
+}
+
+.instructions button {
+  width: 100%;
+}

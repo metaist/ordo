@@ -134,3 +134,46 @@ async def reject_task(task_id: int) -> TaskResponse:
         created_at=task.created_at.isoformat(),
         updated_at=task.updated_at.isoformat(),
     )
+
+
+@router.patch("/tasks/{task_id}/done")
+async def complete_task(task_id: int) -> TaskResponse:
+    """Mark a task as done."""
+    db = get_db()
+    task = db.update_task_status(task_id, TaskStatus.DONE)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return TaskResponse(
+        id=task.id,
+        text=task.text,
+        source_idea_ids=task.source_idea_ids,
+        status=task.status.value,
+        order=task.order,
+        dependencies=task.dependencies,
+        created_at=task.created_at.isoformat(),
+        updated_at=task.updated_at.isoformat(),
+    )
+
+
+class InstructionRequest(BaseModel):
+    """Request body for task instructions."""
+
+    instruction: str
+
+
+@router.post("/tasks/instruct")
+async def instruct_tasks(request: InstructionRequest) -> dict[str, str]:
+    """Send an instruction to modify proposed tasks.
+
+    This queues the instruction for the next worker run.
+    """
+    # TODO: Store instruction and process in worker
+    # For now, just acknowledge receipt
+    db = get_db()
+    # Create a special "instruction" idea that the worker will process
+    db.create_idea(
+        text=f"[INSTRUCTION] {request.instruction}",
+        location_name=None,
+        coords=None,
+    )
+    return {"status": "queued", "message": "Instruction will be processed shortly"}

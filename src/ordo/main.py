@@ -33,3 +33,15 @@ async def health() -> dict[str, str]:
 async def index(request: Request) -> HTMLResponse:
     """Capture page."""
     return templates.TemplateResponse(request, "index.html")
+
+
+@app.get("/review", response_class=HTMLResponse)
+async def review(request: Request) -> HTMLResponse:
+    """Review proposed tasks page."""
+    return templates.TemplateResponse(request, "review.html")
+
+
+@app.get("/tasks", response_class=HTMLResponse)
+async def tasks_page(request: Request) -> HTMLResponse:
+    """Active tasks page."""
+    return templates.TemplateResponse(request, "tasks.html")

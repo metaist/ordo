@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["cryptography"]
+# ///
 """Generate VAPID keys for Web Push notifications.
 
 Run once, then add to your .env file:
@@ -9,16 +13,12 @@ Run once, then add to your .env file:
 
 import base64
 
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+
 
 def generate_vapid_keys() -> tuple[str, str]:
-    """Generate a VAPID keypair using cryptography library."""
-    try:
-        from cryptography.hazmat.primitives import serialization
-        from cryptography.hazmat.primitives.asymmetric import ec
-    except ImportError:
-        print("Install cryptography: uv add cryptography")
-        raise SystemExit(1)
-
+    """Generate a VAPID keypair."""
     # Generate private key
     private_key = ec.generate_private_key(ec.SECP256R1())
 
