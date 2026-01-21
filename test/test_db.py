@@ -77,6 +77,12 @@ class TestIdeas:
         result = db.get_idea(9999)
         assert result is None
 
+    def test_delete_idea(self, db: Database) -> None:
+        """Test deleting an idea."""
+        idea = db.create_idea(text="To delete")
+        db.delete_idea(idea.id)
+        assert db.get_idea(idea.id) is None
+
 
 class TestTasks:
     """Tests for task operations."""

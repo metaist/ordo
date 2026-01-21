@@ -180,6 +180,36 @@ button:active {
   color: var(--color-text-muted);
 }
 
+.idea-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space);
+}
+
+.idea-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.idea-actions {
+  flex-shrink: 0;
+}
+
+.idea-actions .btn-delete {
+  padding: calc(var(--space) / 2);
+  font-size: 0.75rem;
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+}
+
+.idea-actions .btn-delete:hover {
+  background: var(--color-error);
+  color: white;
+  border-color: var(--color-error);
+}
+
 .status-inbox .idea-meta::before {
   content: "📥 ";
 }

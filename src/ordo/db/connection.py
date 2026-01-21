@@ -100,6 +100,11 @@ class Database:
         self.conn.commit()
         return self.get_idea(idea_id)
 
+    def delete_idea(self, idea_id: int) -> None:
+        """Delete an idea."""
+        self.conn.execute("DELETE FROM ideas WHERE id = ?", (idea_id,))
+        self.conn.commit()
+
     def _row_to_idea(self, row: sqlite3.Row) -> Idea:
         """Convert a database row to an Idea."""
         return Idea(

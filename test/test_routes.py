@@ -21,6 +21,42 @@ def client() -> Generator[TestClient, None, None]:
             yield client
 
 
+class TestIdeaEndpoints:
+    """Tests for idea-related endpoints."""
+
+    def test_get_idea(self, client: TestClient) -> None:
+        """Test getting an idea by ID."""
+        db = get_db()
+        idea = db.create_idea(text="Test idea")
+
+        response = client.get(f"/api/ideas/{idea.id}")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["text"] == "Test idea"
+
+    def test_get_idea_not_found(self, client: TestClient) -> None:
+        """Test getting non-existent idea."""
+        response = client.get("/api/ideas/9999")
+        assert response.status_code == 404
+
+    def test_delete_idea(self, client: TestClient) -> None:
+        """Test deleting an idea."""
+        db = get_db()
+        idea = db.create_idea(text="To be deleted")
+
+        response = client.delete(f"/api/ideas/{idea.id}")
+        assert response.status_code == 200
+        assert response.json()["status"] == "deleted"
+
+        # Verify deleted
+        assert db.get_idea(idea.id) is None
+
+    def test_delete_idea_not_found(self, client: TestClient) -> None:
+        """Test deleting non-existent idea."""
+        response = client.delete("/api/ideas/9999")
+        assert response.status_code == 404
+
+
 class TestTaskEndpoints:
     """Tests for task-related endpoints."""
 

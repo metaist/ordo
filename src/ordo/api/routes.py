@@ -60,6 +60,23 @@ async def create_idea(idea: IdeaCreate) -> IdeaResponse:
     )
 
 
+@router.get("/ideas/{idea_id}", response_model=IdeaResponse)
+async def get_idea(idea_id: int) -> IdeaResponse:
+    """Get an idea by ID."""
+    db = get_db()
+    idea = db.get_idea(idea_id)
+    if not idea:
+        raise HTTPException(status_code=404, detail="Idea not found")
+    return IdeaResponse(
+        id=idea.id,
+        text=idea.text,
+        location_name=idea.location_name,
+        coords=idea.coords,
+        status=idea.status.value,
+        created_at=idea.created_at.isoformat(),
+    )
+
+
 @router.get("/ideas", response_model=list[IdeaResponse])
 async def list_ideas(status: str | None = None) -> list[IdeaResponse]:
     """List ideas, optionally filtered by status."""
@@ -76,6 +93,17 @@ async def list_ideas(status: str | None = None) -> list[IdeaResponse]:
         )
         for idea in ideas
     ]
+
+
+@router.delete("/ideas/{idea_id}")
+async def delete_idea(idea_id: int) -> dict[str, str]:
+    """Delete an idea."""
+    db = get_db()
+    idea = db.get_idea(idea_id)
+    if not idea:
+        raise HTTPException(status_code=404, detail="Idea not found")
+    db.delete_idea(idea_id)
+    return {"status": "deleted"}
 
 
 @router.get("/tasks", response_model=list[TaskResponse])

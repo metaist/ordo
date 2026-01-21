@@ -27,6 +27,7 @@
     "SECP",
     "userinfo",
     "uvicorn",
-    "pytestmark"
+    "pytestmark",
+    "geofencing"
   ]
 }

@@ -47,6 +47,14 @@
     document.getElementById('location-status').textContent = '📍 Geolocation not supported';
   }
 
+  // Ctrl+Enter to submit
+  document.getElementById('idea-text').addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('capture-form').requestSubmit();
+    }
+  });
+
   // Form submission
   document.getElementById('capture-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -66,7 +74,6 @@
 
       if (!response.ok) throw new Error('Failed to capture idea');
 
-      const idea = await response.json();
       feedback.textContent = '✓ Idea captured!';
       feedback.classList.remove('hidden', 'error');
       feedback.classList.add('success');
@@ -89,13 +96,29 @@
       const ideas = await response.json();
       const list = document.getElementById('recent-ideas');
       list.innerHTML = ideas.slice(0, 10).map(idea => `
-        <li class="idea-item status-${idea.status}">
-          <span class="idea-text">${escapeHtml(idea.text)}</span>
-          <span class="idea-meta">${formatDate(idea.created_at)} · ${idea.status}</span>
+        <li class="idea-item status-${idea.status}" data-id="${idea.id}">
+          <div class="idea-content">
+            <span class="idea-text">${escapeHtml(idea.text)}</span>
+            <span class="idea-meta">${formatDate(idea.created_at)} · ${idea.status}</span>
+          </div>
+          <div class="idea-actions">
+            <button class="btn-delete" onclick="deleteIdea(${idea.id})" title="Delete">✗</button>
+          </div>
         </li>
       `).join('');
     } catch (err) {
       console.error('Failed to load ideas:', err);
+    }
+  }
+
+  async function deleteIdea(id) {
+    if (!confirm('Delete this idea?')) return;
+    try {
+      const response = await fetch(`/api/ideas/${id}`, { method: 'DELETE' });
+      if (!response.ok) throw new Error('Failed to delete');
+      loadRecentIdeas();
+    } catch (err) {
+      console.error('Failed to delete idea:', err);
     }
   }
 
@@ -106,7 +129,8 @@
   }
 
   function formatDate(iso) {
-    return new Date(iso).toLocaleDateString();
+    // ISO8601 format: YYYY-MM-DD
+    return iso.split('T')[0];
   }
 
   loadRecentIdeas();
