@@ -47,7 +47,7 @@ class LLMClient(ABC):
     """Abstract base class for LLM clients."""
 
     @abstractmethod
-    async def complete(self, prompt: str) -> str:
+    async def complete(self, prompt: str) -> str:  # pragma: no cover
         """Send a prompt and get a completion."""
         ...
 

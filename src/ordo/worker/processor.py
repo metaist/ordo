@@ -68,5 +68,5 @@ def main() -> None:
     asyncio.run(run_worker_once())
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     main()

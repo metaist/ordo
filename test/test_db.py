@@ -72,6 +72,11 @@ class TestIdeas:
         assert updated is not None
         assert updated.status == IdeaStatus.PROCESSED
 
+    def test_get_idea_not_found(self, db: Database) -> None:
+        """Test getting non-existent idea returns None."""
+        result = db.get_idea(9999)
+        assert result is None
+
 
 class TestTasks:
     """Tests for task operations."""
